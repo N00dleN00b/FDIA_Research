@@ -12,6 +12,7 @@ Reference papers:
 
 | Date | Milestone |
 |---|---|
+| 2026-11-29 | Two 118-bus dataset candidates committed (A: professor's generator with attacks up to 0.2 pu; B: stealthy a = Hc with transformers). Both make attacks detectable; HGNN best on A (ROC-AUC 0.906), GGNN best on B (0.971). See [results/candidates_118_summary.md](results/candidates_118_summary.md) |
 | 2026-11-29 | HGNN (hypergraph neural network) on Li 14-bus, seeds 1–3: ROC-AUC 0.965–0.975, well above GCN (0.81–0.84), 1.2–1.6 points behind GGNN. Non-local hyperedges (2-hop, kNN) *lowered* accuracy, which motivates DHGNN's hyperedge attention next. See [results/hgnn_li2023_summary.md](results/hgnn_li2023_summary.md) |
 | 2026-11-29 | Phase 1 of [docs/HYPERGRAPH_PLAN.md](docs/HYPERGRAPH_PLAN.md): validation-tuned thresholds, PR-AUC, islanded-bus masking, physics reference detector. Finding: 118-bus attacks are not detectable even with the exact network model (ROC-AUC 0.55), and a label-only location prior (0.64) beats every learned model. See [results/phase1_findings.md](results/phase1_findings.md) |
 | 2026-10-20 | Li et al. (2023) replication run: gated GNNs within 0–4 points of the paper; GCN, attention gain and missed-alarm rate not replicated |
