@@ -1,0 +1,19 @@
+{
+  "data": "data/li2023_multi.npz",
+  "models": ["prior", "mlp", "cnn", "gcn", "ggnn", "ggnn_gat", "hgnn",
+             "hgnn@no_residual", "hgnn@linear_head", "hgnn@no_deviation", "hgnn@multimodal", "hgnn@weighted_star"],
+  "model_kw": {
+    "hgnn@no_residual":   {"residual": false},
+    "hgnn@linear_head":   {"head": "linear"},
+    "hgnn@no_deviation":  {"readout": "plain"},
+    "hgnn@multimodal":    {"edges": ["star1", "star2", "knn"]},
+    "hgnn@weighted_star": {"edges": ["wstar1"]}
+  },
+  "split": "random",
+  "seeds": [1, 2, 3],
+  "frac": [0.675, 0.075, 0.25],
+  "norm": "per_bus",
+  "epochs": 150,
+  "patience": 20,
+  "tag": "hgnn_li2023_multi"
+}

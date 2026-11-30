@@ -54,7 +54,7 @@ In VS Code: **Ctrl+Shift+P → "Python: Select Interpreter"** → pick the one i
 ```
 python -m pytest
 ```
-Expect `62 passed, 1 deselected` (the deselected one is the slow golden test: `python -m pytest -m slow`). The beaker icon in the left bar (Testing) shows the same tests; you can run them there too.
+Expect `76 passed, 1 deselected` (the deselected one is the slow golden test: `python -m pytest -m slow`). The beaker icon in the left bar (Testing) shows the same tests; you can run them there too.
 
 ## 6. Connect to GitHub and push
 

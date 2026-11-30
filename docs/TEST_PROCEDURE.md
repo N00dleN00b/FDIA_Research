@@ -8,8 +8,8 @@ All commands run from the project folder with the `.venv` activated.
 ```
 python -m pytest -v
 ```
-**Pass:** 62 passed, 1 deselected (~45 s). Test files: core data/metrics/models/pipeline, `test_batch.py`
-(data containers), `test_experiment.py` (runner), `test_li2023.py` (10, replication), `test_physics.py`
+**Pass:** 76 passed, 1 deselected (~45 s). Test files: core data/metrics/models/pipeline, `test_batch.py`
+(data containers), `test_experiment.py` (runner), `test_hypergraph.py` (hypergraph builders + HGNN), `test_li2023.py` (10, replication), `test_physics.py`
 (8, reference detector). These check, without any real data:
 - data loading, NaN handling (islanded buses are masked, not scaled as 0), splits partition the data, the topology split never leaks a topology into test
 - every model's forward and backward pass, finite outputs, every weight receives a non-zero gradient, and attention only looks at real neighbours

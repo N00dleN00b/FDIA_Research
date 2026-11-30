@@ -7,6 +7,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from . import hypergraph as HG
+
 
 class DenseGraphModel(nn.Module):
     """Base for models that only need node features and the normalized adjacency."""
@@ -131,11 +133,74 @@ class GGNN_GAT(DenseGraphModel):
         return self.out(h).squeeze(-1)
 
 
-MODELS = {"prior": LocationPrior, "mlp": MLP, "cnn": CNN, "gcn": GCN, "ggnn": GGNN, "ggnn_gat": GGNN_GAT}
+class HGNN(nn.Module):
+    """Hypergraph neural network (Feng et al., AAAI 2019) with a deviation readout.
+
+    Layers: h <- h + relu(G h Theta), G = Dv^-1/2 H W De^-1 H^T Dv^-1/2 (fdia.hypergraph.operator),
+    on a static hypergraph built per snapshot (default: 1-hop stars; multi-modal H = [H_star1 | H_star2 |
+    H_knn] via `edges`).
+
+    Defaults were chosen on Li 14-bus single_topo, seed 0 (2026-11-29): residual 0.88 -> 0.956 ROC-AUC,
+    MLP head 0.72 -> 0.85; adding star2 + kNN hyperedges lowered it (0.917). Confirm on other seeds and
+    scenarios before reporting (configs/hgnn_li2023_*.json).
+
+    Readout: [h, x, h - consensus(h), x - consensus(x)] -> logit, where consensus(v) = mean over
+    v's hyperedges of the hyperedge's mean member. HGNN's operator is a strong low-pass filter;
+    an attacked bus is the member that *disagrees* with its group, so the readout keeps the bus's
+    own signal and that disagreement explicitly (docs/HYPERGRAPH_PLAN.md, section 1.4).
+
+    edges : any of "star1", "star2", "wstar1", "knn" (hyperedge sources, concatenated);
+            wstar1 = 1-hop star with admittance-weighted membership (fdia.hypergraph.weighted_star)
+    k     : neighbours per kNN hyperedge (feature space, per snapshot)
+    readout : "deviation" (default) or "plain" ([h, x] only; ablation)
+    head    : "mlp" (default; Linear-ReLU-Linear) or "linear" (single layer, like our GCN; ablation).
+              With a linear head the bus's own readings and its disagreement with its group reach
+              the output only linearly, and the model underfits (it fell below a plain MLP on Li 14-bus).
+    residual: if True, project the input to `hidden` first and use h <- h + relu(G h Theta), so each bus
+              keeps its own state across layers (as GGNN's GRU does).
+    """
+    def __init__(self, in_dim, hidden=64, layers=2, dropout=0.2, edges=("star1",), k=4,
+                 readout="deviation", head="mlp", residual=True):
+        super().__init__()
+        assert set(edges) <= {"star1", "star2", "wstar1", "knn"} and edges, edges
+        assert readout in ("deviation", "plain") and head in ("mlp", "linear"), (readout, head)
+        self.residual = residual
+        self.inp = nn.Linear(in_dim, hidden) if residual else None
+        dims = [hidden if residual else in_dim] + [hidden] * layers
+        self.lins = nn.ModuleList(nn.Linear(dims[i], dims[i + 1]) for i in range(layers))
+        self.edges, self.k, self.readout, self.dropout = tuple(edges), k, readout, dropout
+        width = hidden + in_dim + (hidden + in_dim if readout == "deviation" else 0)
+        self.out = (nn.Sequential(nn.Linear(width, hidden), nn.ReLU(), nn.Dropout(dropout), nn.Linear(hidden, 1))
+                    if head == "mlp" else nn.Linear(width, 1))
+
+    def hypergraph(self, g):
+        parts = {"star1": lambda: HG.star(g.a, 1), "star2": lambda: HG.star(g.a, 2),
+                 "wstar1": lambda: HG.weighted_star(g.a),
+                 "knn": lambda: HG.knn(g.x, self.k, g.mask)}
+        return torch.cat([parts[e]() for e in self.edges], -1)
+
+    def forward(self, g):
+        x = g.x
+        H = self.hypergraph(g)
+        G = HG.operator(H)
+        h = F.relu(self.inp(x)) if self.residual else x
+        for lin in self.lins:
+            upd = F.dropout(F.relu(G @ lin(h)), self.dropout, self.training)
+            h = h + upd if self.residual else upd
+        feats = [h, x]
+        if self.readout == "deviation":
+            for f in (h, x):
+                feats.append(f - HG.vertex_mean_of_edges(H, HG.edge_mean(H, f)))
+        return self.out(torch.cat(feats, -1)).squeeze(-1)
+
+
+MODELS = {"prior": LocationPrior, "mlp": MLP, "cnn": CNN, "gcn": GCN, "ggnn": GGNN, "ggnn_gat": GGNN_GAT, "hgnn": HGNN}
 
 
 def build(name, in_dim, n_nodes=None, **kw):
-    cls = MODELS[name]
+    """name may carry a variant label after '@' (e.g. 'hgnn@star1'): the class is MODELS['hgnn'] and the
+    variant's settings come from the experiment config's model_kw['hgnn@star1']."""
+    cls = MODELS[name.split("@")[0]]
     if getattr(cls, "needs_n_nodes", False):
         if n_nodes is None:
             raise ValueError(f"model '{name}' needs n_nodes")

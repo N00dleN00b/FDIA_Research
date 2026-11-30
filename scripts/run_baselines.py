@@ -19,7 +19,7 @@ from fdia.models import MODELS
 p = argparse.ArgumentParser()
 p.add_argument("--config", help="JSON file with ExperimentConfig fields")
 p.add_argument("--data")
-p.add_argument("--models", nargs="+", choices=list(MODELS))
+p.add_argument("--models", nargs="+", help=f"any of {list(MODELS)}, optionally with an @variant label defined in the config's model_kw")
 p.add_argument("--split", choices=["random", "topology"])
 p.add_argument("--seeds", nargs="+", type=int)
 p.add_argument("--epochs", type=int)

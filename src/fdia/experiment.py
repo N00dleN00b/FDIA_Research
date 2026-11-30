@@ -47,6 +47,7 @@ class ExperimentConfig:
     hidden: int = 64
     select: str = "pr_auc"                    # early stopping metric: pr_auc | f1
     threshold: str = "val"                    # val | zero
+    model_kw: dict = field(default_factory=dict)   # per-model settings, e.g. {"hgnn@star1": {"edges": ["star1"]}}
     tag: str = None
 
     LEGACY = {"select": "f1", "threshold": "zero", "nan_mode": "zero"}   # reproduces October 2026 tables
@@ -103,9 +104,10 @@ def run(cfg, device=None, log=print):
             log(f"samples train/val/test = {len(tr)}/{len(va)}/{len(te)}  NaN rows: {data.n_nan}  "
                 f"topologies: {info['topologies']}  device: {device}")
         for m in cfg.models:
-            _, test, _ = fit(m, data, seed=seed, device=device, verbose=False, **cfg.train_kwargs())
+            _, test, _ = fit(m, data, seed=seed, device=device, verbose=False,
+                             **{**cfg.train_kwargs(), **cfg.model_kw.get(m, {})})
             runs.setdefault(m, []).append(test)
-            log(f"{m:9s} seed {seed}: F1 {test['f1']:.3f}  ROC-AUC {test['roc_auc']:.3f}  PR-AUC {test['pr_auc']:.3f}  "
+            log(f"{m:14s} seed {seed}: F1 {test['f1']:.3f}  ROC-AUC {test['roc_auc']:.3f}  PR-AUC {test['pr_auc']:.3f}  "
                 f"MAR {test['MAR']:.3f}  FAR {test['FAR']:.4f}  ({test['train_seconds']}s)")
     return {"config": cfg.to_dict(), "provenance": provenance(cfg.data), "data_info": info,
             "runs": runs, "summary": summarize(runs)}
