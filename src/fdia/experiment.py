@@ -86,7 +86,10 @@ def provenance(data_path):
     with open(data_path, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
-    return {"git_commit": git("rev-parse", "--short", "HEAD"), "git_dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
+    # core.autocrlf=true: the repo lives on Windows (CRLF working files) but often runs from WSL,
+    # whose git would otherwise report every file as modified.
+    dirty = git("-c", "core.autocrlf=true", "status", "--porcelain", "--untracked-files=no")
+    return {"git_commit": git("rev-parse", "--short", "HEAD"), "git_dirty": bool(dirty),
             "data_sha256": h.hexdigest()[:16], "torch": torch.__version__, "numpy": np.__version__,
             "run_at": time.strftime("%Y-%m-%d %H:%M")}
 
