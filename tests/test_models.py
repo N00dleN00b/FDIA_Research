@@ -13,7 +13,10 @@ def test_forward_shape_and_backward(name):
     out = m(x, a)
     assert out.shape == (B, N)
     out.sum().backward()
-    assert all(p.grad is not None for p in m.parameters() if p.requires_grad)
+    assert torch.isfinite(out).all()
+    for n, p in m.named_parameters():                   # no dead branch: every weight must be able to learn
+        assert p.grad is not None and torch.isfinite(p.grad).all(), n
+        assert p.grad.abs().sum() > 0, f"{name}.{n} gets zero gradient"
 
 
 def test_gat_ignores_non_neighbours():

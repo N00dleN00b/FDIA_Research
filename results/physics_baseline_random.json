@@ -1,0 +1,45 @@
+{
+  "config": {
+    "data": "/mnt/c/Users/bdawg/Desktop/Projects/FDIA_Research/FDIA_Research/data/fdia_dataset_ieee118.npz",
+    "case": "case118",
+    "split": "random",
+    "seed": 0,
+    "sigma": 0.005656854249492381,
+    "tag": null
+  },
+  "test_metrics": {
+    "threshold": 6.288626718491452,
+    "accuracy": 0.9149473366872044,
+    "precision": 0.012472487160674981,
+    "recall": 0.0967741935483871,
+    "f1": 0.022097053726169845,
+    "MAR": 0.9032258064516129,
+    "FAR": 0.07684695314581509,
+    "tp": 51,
+    "fp": 4038,
+    "tn": 48508,
+    "fn": 476,
+    "sample_accuracy": 0.5,
+    "sample_detection_rate": 0.7703349282296651,
+    "sample_false_alarm_rate": 0.7344398340248963,
+    "roc_auc": 0.5493550387693198,
+    "pr_auc": 0.012157449802975614,
+    "top1_localization": 0.019138755980861243
+  },
+  "bdd": {
+    "95%": {
+      "detected_attacked": 0.21268163804491413,
+      "alarm_on_clean": 0.21063257065948857
+    },
+    "99%": {
+      "detected_attacked": 0.14332892998678995,
+      "alarm_on_clean": 0.14737550471063257
+    }
+  },
+  "J_over_dof": {
+    "clean_mean": 1.1121589892198445,
+    "attacked_mean": 1.1548479408366168
+  },
+  "attacked_buses_excluded_islanded": 0,
+  "ambiguous_lines": 20920
+}

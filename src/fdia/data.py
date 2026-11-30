@@ -63,13 +63,19 @@ def feature_stats(X, idx, mode="global"):
     per_bus : mean/std per (bus, feature). The models cannot tell buses apart, so this is how
               they learn each bus's normal range (e.g. its own P/Q ratio). Constant features
               (std ~ 0, e.g. a bus that always reads 0) are left unscaled.
+    NaN entries (islanded buses) are ignored. A bus that is NaN in every training sample gets
+    mean 0 / std 1.
     """
-    if mode == "global":
-        flat = X[idx].reshape(-1, X.shape[-1])
-        return flat.mean(0), flat.std(0) + 1e-8
-    if mode == "per_bus":
-        sd = X[idx].std(0)
-        return X[idx].mean(0), np.where(sd < 1e-6, 1.0, sd)
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)           # all-NaN slices -> handled below
+        if mode == "global":
+            flat = X[idx].reshape(-1, X.shape[-1])
+            return np.nanmean(flat, 0), np.nanstd(flat, 0) + 1e-8
+        if mode == "per_bus":
+            mu, sd = np.nanmean(X[idx], 0), np.nanstd(X[idx], 0)
+            mu = np.nan_to_num(mu, nan=0.0)
+            return mu, np.where(~(sd >= 1e-6), 1.0, sd)              # also catches NaN std
     raise ValueError(mode)
 
 

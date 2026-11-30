@@ -12,6 +12,7 @@ Reference papers:
 
 | Date | Milestone |
 |---|---|
+| 2026-11-29 | Phase 1 of [docs/HYPERGRAPH_PLAN.md](docs/HYPERGRAPH_PLAN.md): validation-tuned thresholds, PR-AUC, islanded-bus masking, physics reference detector. Finding: 118-bus attacks are not detectable even with the exact network model (ROC-AUC 0.55), and a label-only location prior (0.64) beats every learned model. See [results/phase1_findings.md](results/phase1_findings.md) |
 | 2026-10-20 | Li et al. (2023) replication run: gated GNNs within 0–4 points of the paper; GCN, attention gain and missed-alarm rate not replicated |
 | 2026-10-19 | Li et al. (2023) replication code added: stealthy DC attacks, CNN baseline, per-bus scaling, comparison with paper tables |
 | 2026-10-13 | Test bed built: data pipeline, 4 detectors (MLP, GCN, GGNN, GGNN+GAT), metrics, unit tests; first results on the 3,000-sample IEEE 118-bus dataset |
@@ -106,7 +107,7 @@ fdia-gnn/
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest                   # 24 tests should pass
+python -m pytest                   # 42 tests should pass
 python scripts/generate_data.py --samples 200 --out data/small.npz      # ~2 min
 python scripts/run_baselines.py --data data/small.npz --epochs 5        # smoke run
 ```

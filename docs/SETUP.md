@@ -53,7 +53,7 @@ In VS Code: **Ctrl+Shift+P → "Python: Select Interpreter"** → pick the one i
 ```
 python -m pytest
 ```
-Expect `13 passed`. The beaker icon in the left bar (Testing) shows the same tests; you can run them there too.
+Expect `42 passed`. The beaker icon in the left bar (Testing) shows the same tests; you can run them there too.
 
 ## 6. Connect to GitHub and push
 

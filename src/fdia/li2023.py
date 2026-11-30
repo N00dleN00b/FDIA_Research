@@ -211,6 +211,8 @@ def generate(case="case14", samples=5600, attack_prob=0.5, mode="single", streng
                 k = int(rng.choice(branch_ids))
                 if is_connected(grid, (k,)):
                     oos = (k,); break
+            if not oos:   # all 20 picks islanded the grid: choose among safe branches (was an IndexError)
+                oos = (int(rng.choice([k for k in branch_ids if is_connected(grid, (k,))])),)
             n_lines = len(net.line)
             k = oos[0]
             if k < n_lines: net.line.at[k, "in_service"] = False

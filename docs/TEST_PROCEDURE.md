@@ -8,11 +8,15 @@ All commands run from the project folder with the `.venv` activated.
 ```
 python -m pytest -v
 ```
-**Pass:** 24 passed (14 core + 10 for the Li et al. replication, see REPLICATION_LI2023.md). These check, without any real data:
-- data loading, NaN cleaning, splits partition the data, the topology split never leaks a topology into test
-- every model's forward and backward pass, and that attention only looks at real neighbours
-- metrics, including the reason we don't trust accuracy alone (all-normal prediction = 99% accuracy, F1 0)
+**Pass:** 42 passed (24 core, 10 for the Li et al. replication (see REPLICATION_LI2023.md), 8 for the physics reference detector). These check, without any real data:
+- data loading, NaN handling (islanded buses are masked, not scaled as 0), splits partition the data, the topology split never leaks a topology into test
+- every model's forward and backward pass, finite outputs, every weight receives a non-zero gradient, and attention only looks at real neighbours
+- metrics: tie-aware ROC-AUC, PR-AUC, the validation-tuned threshold, top-1 localization, and the reason we don't trust accuracy alone (all-normal prediction = 99% accuracy, F1 0)
+- the AC state estimator (`fdia/physics.py`) reproduces pandapower power flows exactly, follows the chi-square law under noise, and localizes an injected attack
 - a tiny end-to-end training run that must learn an obvious attack (ROC-AUC > 0.9)
+
+Windows note: the project venv currently lives in WSL (Ubuntu). Run commands from a WSL shell
+(`cd /mnt/c/.../FDIA_Research && .venv/bin/python -m pytest`).
 
 ## Step 2 — Get data
 
@@ -38,12 +42,26 @@ the professor, not bugs in the test bed:
 
 Look at: attacked-sample rate (~0.5), attacked-node rate (~0.01), number of unique topologies.
 
+## Step 3b — Physics reference detector (~5 min)
+
+```
+python scripts/physics_baseline.py
+```
+AC weighted-least-squares state estimation + bad-data detection with the true network model.
+Writes `results/physics_baseline_random.md`. This is the "can the attack be seen at all?" ceiling:
+compare every learned model against it. **Pass:** mean J/dof on clean snapshots ≈ 1 (≈ 1.1 with the
+generator's heavy-tailed noise); far above 1 means the network model doesn't match the data.
+
 ## Step 4 — Baselines, random split (~10–20 min on CPU)
 
 ```
 python scripts/run_baselines.py
 ```
 Writes `results/baselines_random.md` and `.json`. Models: MLP (ignores topology), GCN, GGNN, GGNN+GAT.
+
+Defaults (since 2026-11-29): early stopping on validation PR-AUC, decision threshold tuned for F1 on
+validation, islanded buses masked. `--legacy` reproduces the October tables exactly
+(F1 at logit 0, threshold 0, NaN → 0).
 
 ## Step 5 — Baselines, unseen-topology split
 
@@ -66,6 +84,8 @@ Tables then show mean ± std.
 |---|---|---|
 | F1 | Balance of precision and recall on attacked buses | high |
 | ROC-AUC | Ranking quality, threshold-free. 0.5 = random guessing | high |
+| PR-AUC | Precision-recall area, threshold-free. Random = positive rate (~0.01 on 118-bus), not 0.5 | high |
+| Top-1 loc. | Of attacked snapshots, fraction where the top-scored bus is truly attacked | high |
 | Precision | Of buses flagged, fraction truly attacked | high |
 | Recall | Of attacked buses, fraction caught | high |
 | MAR | Missed-alarm rate = 1 − recall (Li et al. report this) | low |
