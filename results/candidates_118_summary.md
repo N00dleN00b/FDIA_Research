@@ -54,6 +54,34 @@ A random: HGNN 0.59, GGNN 0.57, MLP 0.57; B: GGNN 0.98, HGNN 0.95, MLP 0.87.
    - B is closer to the FDIA literature (Liu et al. 2011; Li et al. 2023) and has a complete grid
      model. A keeps the professor's attack design.
 
+## Candidate B40: stealthy attacks on unseen topologies
+
+B40 = candidate B with 40% of samples having one branch out (B has 10%), so the unseen-topology
+split has a test set (825 snapshots, all on topologies absent from training). 3 seeds.
+ROC-AUC / PR-AUC (full tables: `cand_b40_random.md`, `cand_b40_topology.md`):
+
+| Model | B: random split | B40: random split | **B40: unseen topologies** |
+|---|---|---|---|
+| Location prior | 0.714 / 0.068 | 0.721 / 0.073 | 0.716 / 0.069 |
+| MLP | 0.753 / 0.238 | 0.736 / 0.214 | 0.724 / 0.207 |
+| GCN | 0.762 / 0.142 | 0.748 / 0.135 | 0.723 / 0.131 |
+| GGNN | **0.971** / 0.775 | 0.969 / 0.752 | 0.948 / **0.669** |
+| GGNN + GAT | 0.970 / **0.783** | **0.971 / 0.769** | **0.950** / 0.654 |
+| HGNN | 0.946 / 0.630 | 0.939 / 0.597 | 0.921 / 0.527 |
+
+- **More topology changes matter little when test layouts were also seen in training** (B vs B40,
+  random split: ROC-AUC within 2 points; PR-AUC 0.7–3.3 points lower, most for HGNN).
+- **Unseen layouts are clearly harder for stealthy attacks:** GGNN loses 2.1 ROC-AUC and 8.3 PR-AUC
+  points, HGNN 1.8 / 7.0. On candidate A, unseen layouts cost almost nothing. A stealthy attack is
+  built from the grid's own measurement model (`a = Hc`), so a detector partly has to learn what
+  "consistent with this topology" looks like, which transfers imperfectly to a new topology.
+- Ranking is unchanged: gated GNNs first, HGNN second, topology-blind and averaging models near the
+  location prior. This is the most demanding test in the project so far, and the natural one for
+  DHGNN and the affinity model on 118-bus.
+
+Provenance: the B40 random-split run reports `git_dirty: true` (it ran while the affinity model was
+uncommitted; none of the six models evaluated here uses that code). The unseen-topology run is clean (`95532ae`).
+
 ## Caveats
 
 - 3 seeds. Seed 0 was not used to tune anything on these datasets. HGNN's design was chosen on
@@ -61,5 +89,6 @@ A random: HGNN 0.59, GGNN 0.57, MLP 0.57; B: GGNN 0.98, HGNN 0.95, MLP 0.87.
 - B has no unseen-topology split. Only 10% of its samples change topology (as in Li et al.),
   which leaves that split with an empty test set. **Candidate B40** (`li2023_case118_multi_topo40.npz`,
   40% topology changes, made with `--topo-frac 0.4`) fixes this: 825 test snapshots on unseen
-  topologies. Its results will be added here (`cand_b40_random.md`, `cand_b40_topology.md`).
-- DHGNN is not in these tables yet; it is being evaluated on Li 14-bus first.
+  topologies. Results in the section above.
+- DHGNN and the advisor's affinity model are not in these tables yet (evaluated on Li 14-bus so far:
+  `dhgnn_li2023_summary.md`, `affinity_li2023_summary.md`). Next step once a dataset is chosen.

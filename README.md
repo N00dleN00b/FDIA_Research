@@ -12,6 +12,7 @@ Reference papers:
 
 | Date | Milestone |
 |---|---|
+| 2026-11-29 | Candidate B40 (stealthy attacks, 40% topology changes): on topologies never seen in training, GGNN drops to 0.948 ROC-AUC / 0.669 PR-AUC (from 0.969 / 0.752), so stealthy attacks are harder to catch on new layouts. Phase 4 complete. See [results/candidates_118_summary.md](results/candidates_118_summary.md) |
 | 2026-11-29 | Advisor's learned-affinity model (slides 5–6), seeds 1–3: as written (physical N(i)) ROC-AUC 0.975, above HGNN, level with DHGNN. N(i) = all buses is worse, as predicted by the static-attention issue (plan §2.4). See [results/affinity_li2023_summary.md](results/affinity_li2023_summary.md) |
 | 2026-11-29 | DHGNN (dynamic hypergraph) on Li 14-bus, seeds 1–3: beats HGNN; hyperedge attention worth 1.4–1.5 ROC-AUC points; DHGNN on physical stars within 0.5 ROC-AUC of GGNN. Attention cuts the cost of non-local hyperedges from ~2.5 to ~0.5 points. See [results/dhgnn_li2023_summary.md](results/dhgnn_li2023_summary.md) |
 | 2026-11-29 | Two 118-bus dataset candidates committed (A: professor's generator with attacks up to 0.2 pu; B: stealthy a = Hc with transformers). Both make attacks detectable; HGNN best on A (ROC-AUC 0.906), GGNN best on B (0.971). See [results/candidates_118_summary.md](results/candidates_118_summary.md) |
