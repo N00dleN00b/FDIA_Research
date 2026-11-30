@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 pp = pytest.importorskip("pandapower")
+pytestmark = pytest.mark.pandapower
 from fdia import li2023 as L  # noqa: E402
 
 

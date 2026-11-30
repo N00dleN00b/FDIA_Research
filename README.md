@@ -83,18 +83,24 @@ fdia-gnn/
 │   ├── run_baselines.py       # train/evaluate models -> results/<tag>.json/.md
 │   ├── attack_strength_sweep.py   # detection vs attack size on the main dataset
 │   ├── generate_li2023_data.py    # Li et al.-style 14-bus dataset (DC model, stealthy a = Hc attacks)
-│   └── replicate_li2023.py        # run Li et al.'s experiments, compare with the paper's tables
-├── src/fdia/
-│   ├── data.py                # load, clean NaNs, splits (random / unseen-topology), normalization
-│   ├── models.py              # MLP, CNN, GCN, GGNN, GGNN_GAT
+│   ├── replicate_li2023.py        # run Li et al.'s experiments, compare with the paper's tables
+│   └── physics_baseline.py        # physics reference detector (AC state estimation + bad-data detection)
+├── configs/                   # saved experiment configs: run_baselines.py --config configs/<name>.json
+├── src/fdia/                  # installable package (pip install -e .)
+│   ├── batch.py               # GraphData (whole dataset, topology table) / GraphBatch (what models receive)
+│   ├── data.py                # load, NaN handling, splits (random / unseen-topology), normalization
+│   ├── models.py              # location prior, MLP, CNN, GCN, GGNN, GGNN_GAT; forward(GraphBatch)
+│   ├── experiment.py          # config-driven runner: train/evaluate, provenance, results tables
+│   ├── physics.py             # AC WLS state estimation + bad-data detection (reference detector)
 │   ├── li2023.py              # DC state estimation + stealthy attack generator (Li et al. 2023)
-│   ├── metrics.py             # F1, precision/recall, MAR, FAR, ROC-AUC, snapshot-level rates
-│   └── train.py               # shared training loop with early stopping on validation F1
-├── tests/                     # pytest unit tests (run in ~15 s, no dataset needed)
+│   ├── metrics.py             # F1, PR-AUC, tie-aware ROC-AUC, MAR, FAR, top-1 localization, val threshold
+│   └── train.py               # prepare() -> GraphData; shared training loop
+├── tests/                     # pytest: fast tier ~45 s (default), slow golden regression: pytest -m slow
 ├── data/                      # fdia_dataset_ieee118.npz (~10 MB, committed), see data/README.md
 ├── results/                   # experiment outputs (committed so progress is visible)
 ├── docs/
 │   ├── SETUP.md               # step-by-step: VS Code, Python env, GitHub
+│   ├── HYPERGRAPH_PLAN.md     # review + HGNN/DHGNN roadmap + test plan (phases 0-6)
 │   ├── TEST_PROCEDURE.md      # what to run, in what order, what "pass" means
 │   └── REPLICATION_LI2023.md  # replicating Li et al. on IEEE 14-bus: assumptions + steps
 ├── requirements.txt
@@ -107,7 +113,8 @@ fdia-gnn/
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest                   # 42 tests should pass
+pip install -e .                   # makes `import fdia` work everywhere (scripts, notebooks)
+python -m pytest                   # 62 tests should pass (fast tier; `-m slow` runs the golden regression)
 python scripts/generate_data.py --samples 200 --out data/small.npz      # ~2 min
 python scripts/run_baselines.py --data data/small.npz --epochs 5        # smoke run
 ```

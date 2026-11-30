@@ -1,0 +1,11 @@
+{
+  "data": "data/li2023_single_topo.npz",
+  "models": ["prior", "cnn", "gcn", "ggnn", "ggnn_gat"],
+  "split": "random",
+  "seeds": [0, 1, 2, 3, 4],
+  "frac": [0.675, 0.075, 0.25],
+  "norm": "per_bus",
+  "epochs": 150,
+  "patience": 20,
+  "tag": "li2023_single_topo_5seeds"
+}

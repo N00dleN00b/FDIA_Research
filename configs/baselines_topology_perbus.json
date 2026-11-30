@@ -1,0 +1,8 @@
+{
+  "data": "data/fdia_dataset_ieee118.npz",
+  "models": ["prior", "mlp", "cnn", "gcn", "ggnn", "ggnn_gat"],
+  "split": "topology",
+  "seeds": [0, 1, 2],
+  "norm": "per_bus",
+  "tag": "baselines_topology_perbus"
+}

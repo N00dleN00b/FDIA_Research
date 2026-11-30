@@ -56,16 +56,16 @@ def test_prepare_masks_islanded_buses(tmp_path):
     A = np.zeros((30, 5, 5), np.float32); A[:, 0, 1] = A[:, 1, 0] = 1
     f = tmp_path / "nan.npz"; np.savez(f, x=X, a=A, y=np.zeros((30, 5), np.int64))
     p = prepare(f, norm="per_bus")
-    assert p["X"].shape[-1] == 5 and np.isfinite(p["X"]).all()           # +1 mask feature
-    assert (p["X"][:5, 2, 4] == 1).all() and p["X"][5:, :, 4].sum() == 0
-    assert np.abs(p["X"]).max() < 10                                       # no huge z-score from V = 0
+    assert p.X.shape[-1] == 5 and np.isfinite(p.X).all()           # +1 mask feature
+    assert (p.X[:5, 2, 4] == 1).all() and p.X[5:, :, 4].sum() == 0
+    assert np.abs(p.X).max() < 10                                       # no huge z-score from V = 0
     legacy = prepare(f, norm="per_bus", nan_mode="zero")
-    assert legacy["X"].shape[-1] == 4
+    assert legacy.X.shape[-1] == 4
 
 
 def test_prepare_adds_no_feature_without_nans(toy_dataset):
     from fdia.train import prepare
-    assert prepare(toy_dataset)["X"].shape[-1] == 4
+    assert prepare(toy_dataset).X.shape[-1] == 4
 
 
 def test_per_bus_stats_leave_constant_features_unscaled():

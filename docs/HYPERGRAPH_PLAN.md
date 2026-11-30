@@ -322,7 +322,7 @@ Each phase ends with an exit criterion, so the work can stop at any point with a
 |---|---|---|
 | **0. Environment** | Install Python 3.11, create `.venv`, `pip install -e .`, fix `.vscode` interpreter path, add GitHub Actions running the fast tier | `pytest -m "not slow"` green locally and in CI |
 | **1. Evaluation and data fixes** | Val-tuned threshold, PR-AUC, tie-aware AUC; islanded-bus mask; metadata-rich dataset format; topology table; physics-oracle baseline; run per-bus scaling on 118 (README's next step); settle README open questions 1–3 with the advisor | Detectability ceiling for the 118-bus set is known. Snapshot FAR is no longer 1.0 |
-| **2. Refactor** | `GraphBatch`, `forward(batch)`, single runner, test markers, golden regression | Pre/post-refactor equality and golden tests pass |
+| **2. Refactor** ✅ 2026-11-29 | `GraphBatch`, `forward(batch)`, single runner, test markers, golden regression | Pre/post-refactor equality and golden tests pass (20/20 model runs bit-identical) |
 | **3. HGNN** | Builders, HGNNConv, static multi-modal H, deviation readout, tests in §3.2–3.3 | §2.2 exit criterion on Li 14-bus |
 | **4. DHGNN** | kNN + k-means construction, VertexConv, EdgeConv | Beats HGNN on ≥ 1 topology-change scenario, or the ablation explains why not |
 | **5. Advisor's affinity model** | $S^l$, soft membership, design points in §2.4 | Gradient test passes; Euclidean-vs-learned ablation done |

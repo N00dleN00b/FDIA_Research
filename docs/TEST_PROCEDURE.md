@@ -8,12 +8,23 @@ All commands run from the project folder with the `.venv` activated.
 ```
 python -m pytest -v
 ```
-**Pass:** 42 passed (24 core, 10 for the Li et al. replication (see REPLICATION_LI2023.md), 8 for the physics reference detector). These check, without any real data:
+**Pass:** 62 passed, 1 deselected (~45 s). Test files: core data/metrics/models/pipeline, `test_batch.py`
+(data containers), `test_experiment.py` (runner), `test_li2023.py` (10, replication), `test_physics.py`
+(8, reference detector). These check, without any real data:
 - data loading, NaN handling (islanded buses are masked, not scaled as 0), splits partition the data, the topology split never leaks a topology into test
 - every model's forward and backward pass, finite outputs, every weight receives a non-zero gradient, and attention only looks at real neighbours
 - metrics: tie-aware ROC-AUC, PR-AUC, the validation-tuned threshold, top-1 localization, and the reason we don't trust accuracy alone (all-normal prediction = 99% accuracy, F1 0)
 - the AC state estimator (`fdia/physics.py`) reproduces pandapower power flows exactly, follows the chi-square law under noise, and localizes an injected attack
 - a tiny end-to-end training run that must learn an obvious attack (ROC-AUC > 0.9)
+- graph models are permutation-equivariant (renumbering buses only renumbers outputs) and their receptive field is bounded by their hop count (the advisor's "1-hop" drawback, as a test)
+- the experiment runner gives the same numbers as calling `fit()` directly, and results record the git commit and a data hash
+
+**Slow tier (~1 min):** `python -m pytest -m slow` runs the golden regression: fixed data and seed must
+reproduce `tests/golden/li2023_single_topo.json` within 0.02. Run it before merging any change to data
+handling, training or models. If a change is *meant* to alter results, regenerate with
+`FDIA_UPDATE_GOLDEN=1 python -m pytest -m slow` and say why in the commit message.
+
+GitHub Actions (`.github/workflows/tests.yml`) runs the fast tier on every push.
 
 Windows note: the project venv currently lives in WSL (Ubuntu). Run commands from a WSL shell
 (`cd /mnt/c/.../FDIA_Research && .venv/bin/python -m pytest`).

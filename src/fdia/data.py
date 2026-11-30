@@ -25,6 +25,21 @@ def topology_signature(a):
     return (a > 0).tobytes()
 
 
+def topology_table(A):
+    """Deduplicate per-sample adjacency matrices (exact values, not just the pattern).
+
+    Returns (table (T, N, N), ids (S,)) with A[i] == table[ids[i]]; first-seen order.
+    """
+    index, table = {}, []
+    ids = np.empty(len(A), np.int64)
+    for i, a in enumerate(A):
+        k = a.tobytes()
+        if k not in index:
+            index[k] = len(table); table.append(a)
+        ids[i] = index[k]
+    return np.stack(table), ids
+
+
 def make_splits(A, mode="random", seed=0, frac=(0.7, 0.15, 0.15)):
     """Return (train_idx, val_idx, test_idx).
 

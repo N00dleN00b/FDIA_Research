@@ -8,16 +8,14 @@ the test bed works and weak results at the original 0.005-0.02 pu are a property
 Usage:
     python scripts/attack_strength_sweep.py --mags 0.01 0.05 0.1 0.2 --models mlp ggnn_gat
 """
-import argparse, json, sys, tempfile
+import argparse, json, tempfile
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-from fdia import data as D  # noqa: E402
-from fdia.models import MODELS  # noqa: E402
-from fdia.train import fit, prepare  # noqa: E402
+from fdia import data as D
+from fdia.experiment import ROOT, ExperimentConfig, run
+from fdia.models import MODELS
 
 
 def inject(X, A, mag_lo, mag_hi, attack_prob, rng, load_buses):
@@ -56,9 +54,10 @@ for mag in a.mags:
     Xa, Ya = inject(Xc, Ac, mag / 4, mag, 0.5, rng, load_buses)   # magnitudes in [mag/4, mag], like 0.005-0.02
     with tempfile.TemporaryDirectory() as td:
         f = Path(td) / "sweep.npz"; np.savez_compressed(f, x=Xa, a=Ac, y=Ya)
-        prep = prepare(f, "random", a.seed)
+        res = run(ExperimentConfig(data=str(f), models=a.models, seeds=[a.seed], epochs=a.epochs, patience=12),
+                  log=lambda s: None)
         for m in a.models:
-            _, t, _ = fit(m, prep, epochs=a.epochs, patience=12, seed=a.seed, verbose=False)
+            t = res["runs"][m][0]
             rows.append({"max_attack_pu": mag, "model": m, **{k: t[k] for k in ["f1", "roc_auc", "precision", "recall", "MAR", "FAR"]}})
             print(f"max attack {mag:5.3f} pu  {m:9s}  F1 {t['f1']:.3f}  AUC {t['roc_auc']:.3f}  recall {t['recall']:.3f}  FAR {t['FAR']:.4f}")
 

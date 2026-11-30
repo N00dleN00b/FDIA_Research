@@ -11,16 +11,14 @@ Usage:
     python scripts/replicate_li2023.py --seeds 0 1 2           # mean +/- std over seeds
     python scripts/replicate_li2023.py --quick                 # 1,000 samples, 30 epochs: pipeline check only
 """
-import argparse, json, sys, time
+import argparse, json, time
 from pathlib import Path
 
 import numpy as np
 import torch
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src")); sys.path.insert(0, str(ROOT / "scripts"))
-from fdia.train import fit, prepare            # noqa: E402
-from generate_li2023_data import build         # noqa: E402
+from fdia.experiment import ROOT, ExperimentConfig, run
+from generate_li2023_data import build         # sibling script (scripts/ is on sys.path when run directly)
 
 # Li et al. (2023), IEEE 14-bus: (accuracy %, missed-alarm rate %)
 PAPER = {
@@ -47,15 +45,10 @@ def dataset(path, scenario, samples, strength, regenerate, workers):
 
 
 def evaluate(path, models, seeds, epochs, device):
-    out = {m: [] for m in models}
-    for seed in seeds:
-        prep = prepare(path, "random", seed, "log", (0.675, 0.075, 0.25), "per_bus")
-        for m in models:
-            _, t, _ = fit(m, prep, epochs=epochs, patience=20, seed=seed, device=device, verbose=False)
-            out[m].append(t)
-            print(f"    {NAMES[m]:10s} seed {seed}: node acc {t['accuracy']:.2%}  MAR {t['MAR']:.2%}  "
-                  f"F1 {t['f1']:.3f}  snapshot acc {t['sample_accuracy']:.2%}  ({t['train_seconds']}s)", flush=True)
-    return out
+    """Li et al. protocol: 75/25 split (7.5% of it held out for early stopping), per-bus scaling."""
+    cfg = ExperimentConfig(data=str(path), models=models, seeds=seeds, frac=(0.675, 0.075, 0.25),
+                           norm="per_bus", epochs=epochs, patience=20)
+    return run(cfg, device, log=lambda s: print("    " + s, flush=True))["runs"]
 
 
 def ms(runs, k, pct=True):

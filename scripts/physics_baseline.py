@@ -8,16 +8,15 @@ Usage:
     python scripts/physics_baseline.py                       # random split, seed 0
     python scripts/physics_baseline.py --split topology
 """
-import argparse, json, sys, time
+import argparse, json, time
 from pathlib import Path
 
 import numpy as np
 from scipy.stats import chi2
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-from fdia import data as D, physics as P  # noqa: E402
-from fdia.metrics import best_threshold, node_metrics  # noqa: E402
+from fdia import data as D, physics as P
+from fdia.experiment import ROOT
+from fdia.metrics import best_threshold, node_metrics
 
 p = argparse.ArgumentParser()
 p.add_argument("--data", default=str(ROOT / "data" / "fdia_dataset_ieee118.npz"))

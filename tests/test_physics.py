@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 pp = pytest.importorskip("pandapower")
+pytestmark = pytest.mark.pandapower
 import pandapower.networks as pn  # noqa: E402
 from fdia import physics as P  # noqa: E402
 

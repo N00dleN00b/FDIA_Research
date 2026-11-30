@@ -1,21 +1,47 @@
-"""Detectors. All take x: (B, N, F) and a_hat: (B, N, N) and return per-node logits (B, N)."""
+"""Detectors. Every model's forward() takes a GraphBatch (fdia.batch) and returns per-node logits (B, N).
+
+Pairwise-graph models subclass DenseGraphModel and implement score(x, a_hat), where
+x: (B, N, F) features and a_hat: (B, N, N) normalized adjacency.
+"""
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
 
-class MLP(nn.Module):
+class DenseGraphModel(nn.Module):
+    """Base for models that only need node features and the normalized adjacency."""
+    def forward(self, g):
+        return self.score(g.x, g.a_hat)
+
+
+class LocationPrior(nn.Module):
+    """Measurement-free baseline: one learned logit per bus = how often that bus is attacked.
+
+    Any model that does not clearly beat this has learned *where* attacks happen, not how to
+    see them (it beat every model on the 118-bus data, results/phase1_findings.md).
+    """
+    needs_n_nodes = True
+
+    def __init__(self, in_dim, n_nodes, **_unused):
+        super().__init__()
+        self.bias = nn.Parameter(torch.zeros(n_nodes))
+
+    def forward(self, g):
+        return self.bias.expand(g.x.shape[0], -1)
+
+
+class MLP(DenseGraphModel):
     """Topology-blind baseline: each bus classified from its own 4 features only."""
     def __init__(self, in_dim, hidden=64, dropout=0.2):
         super().__init__()
         self.net = nn.Sequential(nn.Linear(in_dim, hidden), nn.ReLU(), nn.Dropout(dropout),
                                  nn.Linear(hidden, hidden), nn.ReLU(), nn.Linear(hidden, 1))
 
-    def forward(self, x, a):
+    def score(self, x, a):
         return self.net(x).squeeze(-1)
 
 
-class CNN(nn.Module):
+class CNN(DenseGraphModel):
     """Topology-blind 1-D CNN over the bus axis (the 'data-driven CNN' baseline in Li et al. 2023).
     Ignores the adjacency matrix: buses are treated as a fixed-order sequence."""
     def __init__(self, in_dim, hidden=64, dropout=0.2):
@@ -24,11 +50,11 @@ class CNN(nn.Module):
                                  nn.Conv1d(hidden, hidden, 3, padding=1), nn.ReLU(),
                                  nn.Conv1d(hidden, 1, 1))
 
-    def forward(self, x, a):
+    def score(self, x, a):
         return self.net(x.transpose(1, 2)).squeeze(1)
 
 
-class GCN(nn.Module):
+class GCN(DenseGraphModel):
     """Kipf & Welling (ICLR 2017): H' = sigma(A_hat H W). a must already be renormalized."""
     def __init__(self, in_dim, hidden=64, layers=3, dropout=0.2):
         super().__init__()
@@ -37,7 +63,7 @@ class GCN(nn.Module):
         self.out = nn.Linear(hidden + in_dim, 1)   # skip from raw features keeps the bus's own reading
         self.dropout = dropout
 
-    def forward(self, x, a):
+    def score(self, x, a):
         h = x
         for lin in self.lins:
             h = F.dropout(F.relu(a @ lin(h)), self.dropout, self.training)
@@ -78,7 +104,7 @@ class GATLayer(nn.Module):
         return torch.einsum("bijk,bjkf->bikf", alpha, Wh).mean(2)   # average heads (Eq. 13)
 
 
-class GGNN(nn.Module):
+class GGNN(DenseGraphModel):
     """GGNN without attention (Li et al. ablation)."""
     def __init__(self, in_dim, hidden=64, steps=3):
         super().__init__()
@@ -86,11 +112,11 @@ class GGNN(nn.Module):
         self.ggnn = GGNNLayer(hidden, steps)
         self.out = nn.Linear(hidden, 1)
 
-    def forward(self, x, a):
+    def score(self, x, a):
         return self.out(F.leaky_relu(self.ggnn(self.inp(x), a))).squeeze(-1)
 
 
-class GGNN_GAT(nn.Module):
+class GGNN_GAT(DenseGraphModel):
     """Li et al. (2023) detector: GGNN -> LeakyReLU -> GAT -> LeakyReLU -> Dense (Eqs. 16-18)."""
     def __init__(self, in_dim, hidden=64, steps=3, heads=1):
         super().__init__()
@@ -99,14 +125,19 @@ class GGNN_GAT(nn.Module):
         self.gat = GATLayer(hidden, hidden, heads)
         self.out = nn.Linear(hidden, 1)
 
-    def forward(self, x, a):
+    def score(self, x, a):
         h = F.leaky_relu(self.ggnn(self.inp(x), a))
         h = F.leaky_relu(self.gat(h, a))
         return self.out(h).squeeze(-1)
 
 
-MODELS = {"mlp": MLP, "cnn": CNN, "gcn": GCN, "ggnn": GGNN, "ggnn_gat": GGNN_GAT}
+MODELS = {"prior": LocationPrior, "mlp": MLP, "cnn": CNN, "gcn": GCN, "ggnn": GGNN, "ggnn_gat": GGNN_GAT}
 
 
-def build(name, in_dim, **kw):
-    return MODELS[name](in_dim, **kw)
+def build(name, in_dim, n_nodes=None, **kw):
+    cls = MODELS[name]
+    if getattr(cls, "needs_n_nodes", False):
+        if n_nodes is None:
+            raise ValueError(f"model '{name}' needs n_nodes")
+        kw["n_nodes"] = n_nodes
+    return cls(in_dim, **kw)

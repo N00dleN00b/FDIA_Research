@@ -1,4 +1,33 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fdia"
+version = "0.2.0"
+description = "FDIA detection on power-grid graphs and hypergraphs"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "scipy>=1.10",
+    "pandapower>=2.13",
+    "torch>=2.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+fast = ["numba>=0.58"]        # optional: speeds up pandapower power flow
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+addopts = "-m 'not slow'"
+markers = [
+    "slow: minutes-long checks (golden regression); run with  pytest -m slow",
+    "pandapower: needs pandapower power flow (~20 s)",
+]
 filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]

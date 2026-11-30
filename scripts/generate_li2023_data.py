@@ -16,14 +16,13 @@ Output (.npz) has the same x / a / y format as the main dataset, plus diagnostic
     bdd_J_clean, bdd_J_attacked : bad-data-detection residual before/after the attack (identical = stealthy)
     attacked, topology_changed  : per-sample flags
 """
-import argparse, os, sys, time
+import argparse, os, time
 from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
 
 SCENARIOS = {
     "single":      dict(mode="single", topo_frac=0.0),

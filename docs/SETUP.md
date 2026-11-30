@@ -42,6 +42,7 @@ Your prompt now starts with `(.venv)`. Then:
 ```
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+pip install -e .
 ```
 torch is the big download (~200 MB–2 GB). If you have an NVIDIA GPU and want to use it, install torch from
 https://pytorch.org/get-started/locally/ instead; it is optional — 118 buses train fine on CPU.
@@ -53,7 +54,7 @@ In VS Code: **Ctrl+Shift+P → "Python: Select Interpreter"** → pick the one i
 ```
 python -m pytest
 ```
-Expect `42 passed`. The beaker icon in the left bar (Testing) shows the same tests; you can run them there too.
+Expect `62 passed, 1 deselected` (the deselected one is the slow golden test: `python -m pytest -m slow`). The beaker icon in the left bar (Testing) shows the same tests; you can run them there too.
 
 ## 6. Connect to GitHub and push
 

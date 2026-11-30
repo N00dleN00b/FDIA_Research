@@ -3,12 +3,11 @@
 Usage:
     python scripts/check_dataset.py --data data/fdia_dataset_ieee118.npz
 """
-import argparse, json, sys
+import argparse, json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-from fdia import data as D  # noqa: E402
+from fdia import data as D
+from fdia.experiment import ROOT
 
 p = argparse.ArgumentParser()
 p.add_argument("--data", default=str(ROOT / "data" / "fdia_dataset_ieee118.npz"))
