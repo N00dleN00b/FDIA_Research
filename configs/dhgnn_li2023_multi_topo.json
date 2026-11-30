@@ -1,0 +1,16 @@
+{
+  "data": "data/li2023_multi_topo.npz",
+  "models": ["dhgnn", "dhgnn@star_only", "dhgnn@no_attention"],
+  "model_kw": {
+    "dhgnn":              {"clusters": 4, "K": 6},
+    "dhgnn@star_only":    {"clusters": 4, "K": 6, "edges": ["star"]},
+    "dhgnn@no_attention": {"clusters": 4, "K": 6, "edge_att": false}
+  },
+  "split": "random",
+  "seeds": [1, 2, 3],
+  "frac": [0.675, 0.075, 0.25],
+  "norm": "per_bus",
+  "epochs": 150,
+  "patience": 20,
+  "tag": "dhgnn_li2023_multi_topo"
+}

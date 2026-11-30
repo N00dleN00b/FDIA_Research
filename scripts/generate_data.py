@@ -11,7 +11,7 @@ Usage:
     python scripts/generate_data.py --samples 200 --out data/small.npz     # quick test set
     python scripts/generate_data.py --samples 3000 --workers 6             # use fewer cores
     python scripts/generate_data.py --merge-from <temp folder>             # only merge chunks left by an earlier run
-    python scripts/generate_data.py --merge-from <temp folder>             # only merge chunks left by an earlier run
+    python scripts/generate_data.py --max-attack 0.2 --out data/fdia118_attack020.npz   # larger attacks
 
 Press Ctrl+C once to stop; it may take a few seconds for all workers to exit.
 """
@@ -27,12 +27,12 @@ CHUNK = 25   # samples per job; fixed so results don't depend on --workers
 
 
 def _worker(job):
-    n, seed, tmp_path = job
+    n, seed, tmp_path, max_attack = job
     import warnings; warnings.filterwarnings("ignore")
     import data_generation as gen          # professor's module
     np.random.seed(seed); random.seed(seed)
     with contextlib.redirect_stdout(io.StringIO()):   # silence per-chunk prints
-        gen.generate_large_grid_fdia_dataset(case_name="case118", num_samples=n,
+        gen.generate_large_grid_fdia_dataset(case_name="case118", num_samples=n, max_attack_power=max_attack,
                                              output_filename=str(tmp_path))
     return n, str(tmp_path)
 
@@ -43,6 +43,8 @@ def main():
     p.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1),
                    help="parallel processes (default: all cores but one, so the laptop stays usable)")
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--max-attack", type=float, default=0.02,
+                   help="max attack magnitude in pu (generator draws uniform(0.005, max)); 0.02 = professor's default")
     p.add_argument("--out", default=str(ROOT / "data" / "fdia_dataset_ieee118.npz"))
     p.add_argument("--merge-from", default=None,
                    help="skip generation; merge chunk*.npz files already in this folder")
@@ -58,7 +60,7 @@ def main():
         return
     tmpdir = Path(tempfile.mkdtemp(prefix="fdia_gen_"))
     sizes = [CHUNK] * (a.samples // CHUNK) + ([a.samples % CHUNK] if a.samples % CHUNK else [])
-    jobs = [(n, a.seed * 100003 + i, tmpdir / f"chunk{i:05d}.npz") for i, n in enumerate(sizes)]
+    jobs = [(n, a.seed * 100003 + i, tmpdir / f"chunk{i:05d}.npz", a.max_attack) for i, n in enumerate(sizes)]
     w = max(1, min(a.workers, len(jobs)))
 
     print(f"Generating {a.samples} samples in {len(jobs)} chunks on {w} worker(s), seed {a.seed}.")
@@ -71,7 +73,7 @@ def main():
             eta = el / done * (a.samples - done)
             print(f"  {done:5d}/{a.samples} samples  |  {el/60:4.1f} min elapsed  |  ~{eta/60:4.1f} min left", flush=True)
 
-    merge([f for _, _, f in jobs], out, tmpdir)   # fixed order -> reproducible file
+    merge([f for _, _, f, _ in jobs], out, tmpdir)   # fixed order -> reproducible file
     print(f"Total time {(time.time() - t0)/60:.1f} min")
 
 

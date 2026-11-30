@@ -1,0 +1,45 @@
+{
+  "config": {
+    "data": "data/fdia118_attack020.npz",
+    "case": "case118",
+    "split": "random",
+    "seed": 0,
+    "sigma": 0.005656854249492381,
+    "tag": "physics_baseline_cand_a"
+  },
+  "test_metrics": {
+    "threshold": 53.375903249975124,
+    "accuracy": 0.9709268366212576,
+    "precision": 0.1281112737920937,
+    "recall": 0.33206831119544594,
+    "f1": 0.184891706286318,
+    "MAR": 0.6679316888045541,
+    "FAR": 0.022665854679709208,
+    "tp": 175,
+    "fp": 1191,
+    "tn": 51355,
+    "fn": 352,
+    "sample_accuracy": 0.6688888888888889,
+    "sample_detection_rate": 0.3492822966507177,
+    "sample_false_alarm_rate": 0.05394190871369295,
+    "roc_auc": 0.8586838632253615,
+    "pr_auc": 0.08585019592471971,
+    "top1_localization": 0.42105263157894735
+  },
+  "bdd": {
+    "95%": {
+      "detected_attacked": 0.4867899603698811,
+      "alarm_on_clean": 0.21063257065948857
+    },
+    "99%": {
+      "detected_attacked": 0.3963011889035667,
+      "alarm_on_clean": 0.14737550471063257
+    }
+  },
+  "J_over_dof": {
+    "clean_mean": 1.1121589892198438,
+    "attacked_mean": 1.3731884018338951
+  },
+  "attacked_buses_excluded_islanded": 0,
+  "ambiguous_lines": 20920
+}

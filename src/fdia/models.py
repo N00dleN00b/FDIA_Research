@@ -8,6 +8,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from . import hypergraph as HG
+from .dhgnn import DHGNN
 
 
 class DenseGraphModel(nn.Module):
@@ -194,7 +195,8 @@ class HGNN(nn.Module):
         return self.out(torch.cat(feats, -1)).squeeze(-1)
 
 
-MODELS = {"prior": LocationPrior, "mlp": MLP, "cnn": CNN, "gcn": GCN, "ggnn": GGNN, "ggnn_gat": GGNN_GAT, "hgnn": HGNN}
+MODELS = {"prior": LocationPrior, "mlp": MLP, "cnn": CNN, "gcn": GCN, "ggnn": GGNN, "ggnn_gat": GGNN_GAT, "hgnn": HGNN,
+          "dhgnn": DHGNN}
 
 
 def build(name, in_dim, n_nodes=None, **kw):

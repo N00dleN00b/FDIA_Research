@@ -1,0 +1,8 @@
+{
+  "data": "data/li2023_case118_multi_topo.npz",
+  "models": ["prior", "mlp", "gcn", "ggnn", "ggnn_gat", "hgnn"],
+  "split": "random",
+  "seeds": [0, 1, 2],
+  "norm": "per_bus",
+  "tag": "cand_b_random"
+}

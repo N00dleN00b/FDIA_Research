@@ -24,3 +24,6 @@ Thumbs.db
 !.vscode/settings.json
 !.vscode/launch.json
 !.vscode/extensions.json
+
+# One-off local driver scripts
+scripts/_*.sh

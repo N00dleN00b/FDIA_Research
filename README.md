@@ -90,11 +90,12 @@ fdia-gnn/
 ├── src/fdia/                  # installable package (pip install -e .)
 │   ├── batch.py               # GraphData (whole dataset, topology table) / GraphBatch (what models receive)
 │   ├── data.py                # load, NaN handling, splits (random / unseen-topology), normalization
-│   ├── models.py              # location prior, MLP, CNN, GCN, GGNN, GGNN_GAT, HGNN; forward(GraphBatch)
+│   ├── models.py              # location prior, MLP, CNN, GCN, GGNN, GGNN_GAT, HGNN, DHGNN; forward(GraphBatch)
 │   ├── experiment.py          # config-driven runner: train/evaluate, provenance, results tables
 │   ├── physics.py             # AC WLS state estimation + bad-data detection (reference detector)
 │   ├── li2023.py              # DC state estimation + stealthy attack generator (Li et al. 2023)
 │   ├── hypergraph.py          # hyperedge builders (stars, kNN) + HGNN operator
+│   ├── dhgnn.py               # DHGNN: dynamic kNN/k-means/star hyperedges, vertex + hyperedge convolution
 │   ├── metrics.py             # F1, PR-AUC, tie-aware ROC-AUC, MAR, FAR, top-1 localization, val threshold
 │   └── train.py               # prepare() -> GraphData; shared training loop
 ├── tests/                     # pytest: fast tier ~45 s (default), slow golden regression: pytest -m slow
@@ -116,7 +117,7 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 pip install -e .                   # makes `import fdia` work everywhere (scripts, notebooks)
-python -m pytest                   # 76 tests should pass (fast tier; `-m slow` runs the golden regression)
+python -m pytest                   # 89 tests should pass (fast tier; `-m slow` runs the golden regression)
 python scripts/generate_data.py --samples 200 --out data/small.npz      # ~2 min
 python scripts/run_baselines.py --data data/small.npz --epochs 5        # smoke run
 ```

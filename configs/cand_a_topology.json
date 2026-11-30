@@ -1,0 +1,8 @@
+{
+  "data": "data/fdia118_attack020.npz",
+  "models": ["prior", "mlp", "gcn", "ggnn", "ggnn_gat", "hgnn"],
+  "split": "topology",
+  "seeds": [0, 1, 2],
+  "norm": "per_bus",
+  "tag": "cand_a_topology"
+}
