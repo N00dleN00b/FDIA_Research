@@ -59,6 +59,7 @@ A random: HGNN 0.59, GGNN 0.57, MLP 0.57; B: GGNN 0.98, HGNN 0.95, MLP 0.87.
 - 3 seeds. Seed 0 was not used to tune anything on these datasets. HGNN's design was chosen on
   Li 14-bus seed 0.
 - B has no unseen-topology split. Only 10% of its samples change topology (as in Li et al.),
-  which leaves that split with an empty test set. A B variant with more topology changes needs only
-  a small script change (`li2023.generate` already takes `topo_frac`).
+  which leaves that split with an empty test set. **Candidate B40** (`li2023_case118_multi_topo40.npz`,
+  40% topology changes, made with `--topo-frac 0.4`) fixes this: 825 test snapshots on unseen
+  topologies. Its results will be added here (`cand_b40_random.md`, `cand_b40_topology.md`).
 - DHGNN is not in these tables yet; it is being evaluated on Li 14-bus first.
