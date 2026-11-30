@@ -12,6 +12,7 @@ Reference papers:
 
 | Date | Milestone |
 |---|---|
+| 2026-11-29 | Advisor's learned-affinity model (slides 5–6), seeds 1–3: as written (physical N(i)) ROC-AUC 0.975, above HGNN, level with DHGNN. N(i) = all buses is worse, as predicted by the static-attention issue (plan §2.4). See [results/affinity_li2023_summary.md](results/affinity_li2023_summary.md) |
 | 2026-11-29 | DHGNN (dynamic hypergraph) on Li 14-bus, seeds 1–3: beats HGNN; hyperedge attention worth 1.4–1.5 ROC-AUC points; DHGNN on physical stars within 0.5 ROC-AUC of GGNN. Attention cuts the cost of non-local hyperedges from ~2.5 to ~0.5 points. See [results/dhgnn_li2023_summary.md](results/dhgnn_li2023_summary.md) |
 | 2026-11-29 | Two 118-bus dataset candidates committed (A: professor's generator with attacks up to 0.2 pu; B: stealthy a = Hc with transformers). Both make attacks detectable; HGNN best on A (ROC-AUC 0.906), GGNN best on B (0.971). See [results/candidates_118_summary.md](results/candidates_118_summary.md) |
 | 2026-11-29 | HGNN (hypergraph neural network) on Li 14-bus, seeds 1–3: ROC-AUC 0.965–0.975, well above GCN (0.81–0.84), 1.2–1.6 points behind GGNN. Non-local hyperedges (2-hop, kNN) *lowered* accuracy, which motivates DHGNN's hyperedge attention next. See [results/hgnn_li2023_summary.md](results/hgnn_li2023_summary.md) |
@@ -92,12 +93,13 @@ fdia-gnn/
 ├── src/fdia/                  # installable package (pip install -e .)
 │   ├── batch.py               # GraphData (whole dataset, topology table) / GraphBatch (what models receive)
 │   ├── data.py                # load, NaN handling, splits (random / unseen-topology), normalization
-│   ├── models.py              # location prior, MLP, CNN, GCN, GGNN, GGNN_GAT, HGNN, DHGNN; forward(GraphBatch)
+│   ├── models.py              # location prior, MLP, CNN, GCN, GGNN, GGNN_GAT, HGNN, DHGNN, affinity; forward(GraphBatch)
 │   ├── experiment.py          # config-driven runner: train/evaluate, provenance, results tables
 │   ├── physics.py             # AC WLS state estimation + bad-data detection (reference detector)
 │   ├── li2023.py              # DC state estimation + stealthy attack generator (Li et al. 2023)
 │   ├── hypergraph.py          # hyperedge builders (stars, kNN) + HGNN operator
 │   ├── dhgnn.py               # DHGNN: dynamic kNN/k-means/star hyperedges, vertex + hyperedge convolution
+│   ├── affinity.py            # advisor's learned-affinity hypergraph model (slides 5-6)
 │   ├── metrics.py             # F1, PR-AUC, tie-aware ROC-AUC, MAR, FAR, top-1 localization, val threshold
 │   └── train.py               # prepare() -> GraphData; shared training loop
 ├── tests/                     # pytest: fast tier ~45 s (default), slow golden regression: pytest -m slow
@@ -119,7 +121,7 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 pip install -e .                   # makes `import fdia` work everywhere (scripts, notebooks)
-python -m pytest                   # 89 tests should pass (fast tier; `-m slow` runs the golden regression)
+python -m pytest                   # 103 tests should pass (fast tier; `-m slow` runs the golden regression)
 python scripts/generate_data.py --samples 200 --out data/small.npz      # ~2 min
 python scripts/run_baselines.py --data data/small.npz --epochs 5        # smoke run
 ```

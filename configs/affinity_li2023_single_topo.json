@@ -1,0 +1,18 @@
+{
+  "data": "data/li2023_single_topo.npz",
+  "models": ["affinity", "affinity@no_star", "affinity@gat_all", "affinity@gatv2_all", "affinity@gatv2_khop3"],
+  "model_kw": {
+    "affinity":             {},
+    "affinity@no_star":     {"use_star": false},
+    "affinity@gat_all":     {"act": "leaky", "neighborhood": "all"},
+    "affinity@gatv2_all":   {"form": "gatv2", "act": "leaky", "neighborhood": "all"},
+    "affinity@gatv2_khop3": {"form": "gatv2", "act": "leaky", "neighborhood": "khop3"}
+  },
+  "split": "random",
+  "seeds": [1, 2, 3],
+  "frac": [0.675, 0.075, 0.25],
+  "norm": "per_bus",
+  "epochs": 150,
+  "patience": 20,
+  "tag": "affinity_li2023_single_topo"
+}

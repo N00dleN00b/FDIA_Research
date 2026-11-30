@@ -8,6 +8,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from . import hypergraph as HG
+from .affinity import AffinityHGNN
 from .dhgnn import DHGNN
 
 
@@ -196,7 +197,7 @@ class HGNN(nn.Module):
 
 
 MODELS = {"prior": LocationPrior, "mlp": MLP, "cnn": CNN, "gcn": GCN, "ggnn": GGNN, "ggnn_gat": GGNN_GAT, "hgnn": HGNN,
-          "dhgnn": DHGNN}
+          "dhgnn": DHGNN, "affinity": AffinityHGNN}
 
 
 def build(name, in_dim, n_nodes=None, **kw):
