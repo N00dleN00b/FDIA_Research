@@ -1,0 +1,29 @@
+{
+  "data": "data/li2023_case118_multi_topo40.npz",
+  "models": [
+    "affinity",
+    "affinity@gatv2_all",
+    "affinity@gatv2_khop3"
+  ],
+  "model_kw": {
+    "affinity": {},
+    "affinity@gatv2_all": {
+      "form": "gatv2",
+      "act": "leaky",
+      "neighborhood": "all"
+    },
+    "affinity@gatv2_khop3": {
+      "form": "gatv2",
+      "act": "leaky",
+      "neighborhood": "khop3"
+    }
+  },
+  "split": "random",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "norm": "per_bus",
+  "tag": "affinity118_b40_random"
+}

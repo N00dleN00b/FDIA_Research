@@ -90,5 +90,5 @@ uncommitted; none of the six models evaluated here uses that code). The unseen-t
   which leaves that split with an empty test set. **Candidate B40** (`li2023_case118_multi_topo40.npz`,
   40% topology changes, made with `--topo-frac 0.4`) fixes this: 825 test snapshots on unseen
   topologies. Results in the section above.
-- DHGNN and the advisor's affinity model are not in these tables yet (evaluated on Li 14-bus so far:
-  `dhgnn_li2023_summary.md`, `affinity_li2023_summary.md`). Next step once a dataset is chosen.
+- DHGNN and the advisor's affinity model on these datasets: `p5_118_summary.md` (2026-11-30;
+  same seeds and protocol; DHGNN on B40 still to run).

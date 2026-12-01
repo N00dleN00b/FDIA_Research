@@ -1,0 +1,28 @@
+{
+  "data": "data/fdia118_attack020.npz",
+  "models": [
+    "dhgnn",
+    "dhgnn@star_only"
+  ],
+  "model_kw": {
+    "dhgnn": {
+      "clusters": 8,
+      "K": 10
+    },
+    "dhgnn@star_only": {
+      "clusters": 8,
+      "K": 10,
+      "edges": [
+        "star"
+      ]
+    }
+  },
+  "split": "topology",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "norm": "per_bus",
+  "tag": "dhgnn118_a_topology"
+}
